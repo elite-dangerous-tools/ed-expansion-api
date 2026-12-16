@@ -1,6 +1,3 @@
-
-require('dotenv').config();
-
 exports.db_config = {
     user:     process.env.DB_USER     || "apps",
     host:     process.env.DB_HOST     || "mariadb",

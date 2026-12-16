@@ -14,6 +14,8 @@ services:
             - /etc/localtime:/etc/localtime:ro
         ports:
             - 5000:5000
+        environment:
+            - MEDIR_MEMORIA=${MEDIR_MEMORIA:-0}
         mem_limit: 192M
         restart: unless-stopped
         logging:

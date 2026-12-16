@@ -1,8 +1,11 @@
+require("dotenv").config();
+
 const { sistemas_alcance } = require("./src/sistemas_alcance");
 const { productos } = require("./src/productos");
 const { distancia_trailblazer } = require("./src/distancia_trailblazer");
 const { estaciones } = require("./src/estaciones");
 const { beneficio } = require("./src/beneficio");
+const { conMedicion } = require("./src/medicion");
 
 const cors = require("cors");
 const express = require("express");
@@ -13,6 +16,7 @@ const port = process.env.PORT || 5000;
 // Permitimos CORS de sitios nuestros
 const allowedOrigins = ["http://localhost:4000", "https://elite-dangerous-tools.github.io", "https://storm-seekers.gitlab.io"];
 app.use(cors({ origin: allowedOrigins }));
+app.use(conMedicion);
 
 // Programa una tarea para que se ejecute todos los días a las 6 a.m.
 // cron.schedule(

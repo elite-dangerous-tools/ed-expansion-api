@@ -1,3 +1,5 @@
+const { instantanea } = require("./medicion");
+
 async function solicitarFiltro(parametros, tipo) {
     let response = await fetch("https://spansh.co.uk/api/" + tipo + "/search/save", {
         headers: {
@@ -72,7 +74,9 @@ async function llamadaBusqueda(parametros, tipo) {
         return null;
     }
 
-    return await response.json();
+    const datos = await response.json();
+    instantanea("spansh json " + tipo + " p" + parametros.page);
+    return datos;
 }
 
 // parametros: filtros de búsqueda. tipo: "stations"|"systems"|...
@@ -100,6 +104,7 @@ async function recuperarBusqueda(parametros, tipo, procesarPagina) {
         if (typeof procesarPagina === "function") {
             pagina = procesarPagina(pagina);
         }
+        instantanea("spansh adelgazado " + tipo + " p" + parametros.page);
 
         // Tope de páginas: paramos aunque queden más resultados. Como pedimos
         // ordenado por distancia ascendente, nos quedamos con las más cercanas.
@@ -126,6 +131,7 @@ async function recuperarBusqueda(parametros, tipo, procesarPagina) {
         peticion.results = null;
         peticion = null;
         pagina = null;
+        instantanea("spansh liberado " + tipo + " p" + parametros.page);
     }
 
     return respuestas;
