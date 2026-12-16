@@ -29,18 +29,18 @@ async function recuperarFiltro(busqueda, tipo) {
 // 30s y no 15s: spansh tarda ~10s en servir una página grande.
 const TIMEOUT_PETICION_MS = 30000;
 
-// Páginas de 200 en vez de 500: una página de 500 estaciones con markets pesa
-// ~19MB de JSON que al parsearse a objetos ocupa 3-5x en el heap (~60-100MB
-// transitorios). Con el heap limitado del contenedor, eso solo ya roza el OOM.
-// Con 200 el pico por página baja a ~8MB de JSON (~25-40MB en heap).
-// maximoPaginas 12 => tope de 2400 estaciones crudas. Como pedimos ordenadas
-// por distancia ascendente, si hay más nos quedamos con las cercanas. 11
-// páginas cubren HIP 10781 a 75 ly (2082 estaciones), el peor caso real medido.
-// La memoria no se dispara porque el adelgazado (estaciones.js) limpia cada
-// página antes de pedir la siguiente: lo acumulado pesa ~3MB de JSON por
-// página-200, ~35MB de JSON en total para 12 páginas, holgado en 128MB de heap.
-const paginacion = 200;
-const maximoPaginas = 12;
+// Páginas de 100 en vez de 500 (antes 200): una página de 500 estaciones con
+// markets pesa ~19MB de JSON que al parsearse a objetos ocupa 3-5x en el heap.
+// Medido en producción con 200, una sola página de estaciones a 40 ly elevó
+// el RSS a 156MB, con 49MB de memoria externa (Buffers de la respuesta).
+// Con 100 el Buffer crudo se reduce a la mitad y el adelgazado página a página
+// lo libera antes de pedir la siguiente.
+// maximoPaginas 24 => tope de 2400 estaciones crudas (el mismo tope que
+// 200×12). Como pedimos ordenadas por distancia ascendente, si hay más nos
+// quedamos con las cercanas. Lo acumulado pesa ~1,5MB de JSON por página-100,
+// ~35MB en total para 24 páginas, holgado en 128MB de heap.
+const paginacion = 100;
+const maximoPaginas = 24;
 
 // NOTA: spansh NO admite pedirle que omita campos (probado fields y
 // market_fields: los guarda en la referencia de búsqueda pero sigue
@@ -133,6 +133,14 @@ async function recuperarBusqueda(parametros, tipo, procesarPagina) {
         peticion = null;
         pagina = null;
         instantanea("spansh liberado " + tipo + " p" + paginaActual);
+
+        // undici no devuelve al sistema los Buffers de la respuesta en cuanto
+        // se parsean: sin esto se acumulan entre páginas (medido: externo
+        // 17→49MB en estaciones 40 ly). Con --expose-gc se liberan aquí.
+        if (typeof global.gc === "function") {
+            global.gc();
+            instantanea("spansh gc " + tipo + " p" + paginaActual);
+        }
     }
 
     return respuestas;
