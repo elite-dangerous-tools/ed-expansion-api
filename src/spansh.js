@@ -92,6 +92,7 @@ async function recuperarBusqueda(parametros, tipo, procesarPagina) {
 
     let respuestas = [];
     while (repetir) {
+        const paginaActual = parametros.page;
         let peticion = await llamadaBusqueda(parametros, tipo);
 
         // Antes un fallo de spansh petaba en peticion.count.
@@ -131,7 +132,7 @@ async function recuperarBusqueda(parametros, tipo, procesarPagina) {
         peticion.results = null;
         peticion = null;
         pagina = null;
-        instantanea("spansh liberado " + tipo + " p" + parametros.page);
+        instantanea("spansh liberado " + tipo + " p" + paginaActual);
     }
 
     return respuestas;
